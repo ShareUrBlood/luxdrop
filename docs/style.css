@@ -390,7 +390,7 @@ body.paused *{animation-play-state:paused!important}
 
 
 
-.rc{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.16em;margin:0 .06em;background:url(rc.webp?v=20) center/contain no-repeat;font-style:normal}
+.rc{display:inline-block;width:1.08em;height:1.08em;vertical-align:-.16em;margin:0 .06em;background:url(rc.webp?v=21) center/contain no-repeat;font-style:normal}
 .balance .rc{width:22px;height:22px;vertical-align:middle}
 html.lite .ring,html.lite .ring.spin{animation:none;box-shadow:none}
 html.lite .track{animation:none}
