@@ -1219,8 +1219,7 @@ html body.bgb,html[data-theme] body.bgb{--bgt:#0a2418;--bgm:#061510;--bgb:#03070
 /* баннеры: чёрный фон + зелёная обводка-сияние */
 html body .hub .tile,html body .hub .tile.t-cases,html body .hub .tile.t-crash,html body .hub .tile.t-mines,html body .hub .tile.t-up,html body .hub .tile.t-roul,html body .hub .tile.t-plk,html body .hub .tile.t-tw,html body .hub .tile.t-ld{
   background:radial-gradient(120% 90% at 100% 0,#34d27b22 0,transparent 60%),radial-gradient(90% 70% at 0 110%,#34d27b14 0,transparent 65%),linear-gradient(160deg,#070b09,#020403)!important;
-  border:1px solid #34d27bcc!important;animation:lxb 4s ease-in-out infinite}
-html body .hub .tile:nth-child(2n){animation-delay:-1.3s}
+  border:1px solid #34d27bcc!important}
 html body .hub .tile h3{color:#fff;text-shadow:0 0 14px #34d27b88}
 html body .hub .tile .sb{color:#7fe8ae}
 .hub .tile.t-cases,.hub .tile.t-crash,.hub .tile.t-mines,.hub .tile.t-up,.hub .tile.t-roul,.hub .tile.t-plk,.hub .tile.t-tw,.hub .tile.t-ld{--ac:#34d27b}
@@ -1230,7 +1229,7 @@ html body .hub .tile .sb{color:#7fe8ae}
 .tile .new{background:#34d27b;color:#02150b}
 /* карточки, меню, баланс */
 .balance,.gear,#nav{background:#060a08;border:1px solid #34d27b66}
-.balance{animation:lxg 3.4s ease-in-out infinite}
+.balance{box-shadow:0 0 0 1px #34d27b66,0 0 18px #34d27b44}
 #nav{box-shadow:0 -6px 26px #34d27b22,0 0 0 1px #34d27b33}
 .task,.case,.t-card,.mcard,.ws-card,.rf-top,.rf-msg{background:linear-gradient(165deg,#0b110e,#050806)!important;border:1px solid #34d27b55!important;box-shadow:0 0 16px #34d27b1f}
 .btn:not(.green):not(.red),.pbtn:not(.ghost){color:#02150b}
@@ -1241,3 +1240,63 @@ html body .hub .tile .sb{color:#7fe8ae}
 .case:active,.tile:active{transform:scale(.97)}
 #splash{background:#020403}
 html body.bgb,html[data-theme] body.bgb{background:radial-gradient(520px 340px at 50% 16%,#34d27b30 0,transparent 70%),linear-gradient(180deg,#07150e 0%,#040b07 45%,#020403 100%) fixed,#020403!important}
+
+/* ===== LuxDrop v4: баннеры 2.0, дым, производительность ===== */
+#app{z-index:1}
+#smoke{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+#smoke i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;background:radial-gradient(circle,#34d27b3a 0,#34d27b16 38%,transparent 66%);opacity:.5;will-change:transform;animation:smk 19s ease-in-out infinite alternate}
+#smoke i:nth-child(1){left:-55vmax;top:-55vmax}
+#smoke i:nth-child(2){right:-60vmax;top:-45vmax;animation-duration:24s;animation-delay:-7s;opacity:.38}
+#smoke i:nth-child(3){left:-60vmax;bottom:-60vmax;animation-duration:22s;animation-delay:-12s;opacity:.4}
+#smoke i:nth-child(4){right:-55vmax;bottom:-55vmax;animation-duration:27s;animation-delay:-4s}
+@keyframes smk{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(7vmax,5vmax,0) scale(1.12)}100%{transform:translate3d(-4vmax,9vmax,0) scale(.94)}}
+html.nosmoke #smoke{display:none}
+body.paused #smoke i{animation-play-state:paused}
+
+/* баннер: чёрное стекло + техно-сетка + угловые скобки + дыхание свечения */
+html body .hub .tile,html body .hub .tile.t-cases,html body .hub .tile.t-crash,html body .hub .tile.t-mines,html body .hub .tile.t-up,html body .hub .tile.t-roul,html body .hub .tile.t-plk,html body .hub .tile.t-tw,html body .hub .tile.t-ld{
+  background:
+   linear-gradient(#34d27b,#34d27b) left 11px top 11px/18px 2px no-repeat,
+   linear-gradient(#34d27b,#34d27b) left 11px top 11px/2px 18px no-repeat,
+   linear-gradient(#34d27b,#34d27b) right 11px bottom 11px/18px 2px no-repeat,
+   linear-gradient(#34d27b,#34d27b) right 11px bottom 11px/2px 18px no-repeat,
+   repeating-linear-gradient(90deg,#34d27b0a 0 1px,transparent 1px 22px),
+   repeating-linear-gradient(0deg,#34d27b0a 0 1px,transparent 1px 22px),
+   radial-gradient(120% 90% at var(--gx,100%) var(--gy,0),#34d27b2c 0,transparent 60%),
+   radial-gradient(90% 70% at 0 110%,#34d27b18 0,transparent 65%),
+   linear-gradient(160deg,#060a08,#010302)!important;
+  box-shadow:0 0 0 1px #34d27b88,0 0 14px #34d27b44,inset 0 0 26px #34d27b14!important;
+  contain:layout paint;isolation:isolate}
+.hub .tile.t-cases{--gx:90%;--gy:100%}.hub .tile.t-crash{--gx:100%;--gy:100%}.hub .tile.t-mines{--gx:0%;--gy:0%}
+.hub .tile.t-up{--gx:50%;--gy:100%}.hub .tile.t-roul{--gx:50%;--gy:0%}.hub .tile.t-plk{--gx:0%;--gy:100%}.hub .tile.t-tw{--gx:100%;--gy:50%}.hub .tile.t-ld{--gx:0%;--gy:50%}
+.hub .tile::before{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 22px 2px #34d27b,inset 0 0 16px #34d27b66;opacity:.16;animation:tbr 4.2s ease-in-out infinite;pointer-events:none;z-index:3}
+.hub .tile:nth-child(2n)::before{animation-delay:-1.4s}.hub .row2 .tile:nth-child(2)::before{animation-delay:-2.6s}
+@keyframes tbr{0%,100%{opacity:.14}50%{opacity:.5}}
+/* блик, пробегающий по баннеру раз в несколько секунд */
+.hub .tile::after{display:block!important;content:"";position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(105deg,transparent 30%,#9bffc84a 50%,transparent 70%);transform:translate3d(-130%,0,0);animation:tsw 7s ease-in-out infinite;pointer-events:none;z-index:3}
+.hub .tile:nth-child(2)::after{animation-delay:-2s}.hub .row2 .tile:nth-child(2)::after{animation-delay:-4.5s}.hub .tile.t-up::after{animation-delay:-3s}
+@keyframes tsw{0%,62%{transform:translate3d(-130%,0,0)}100%{transform:translate3d(300%,0,0)}}
+.hub .tile:active::after{transform:translate3d(300%,0,0);transition:transform .6s var(--ease);animation:none}
+/* искры, поднимающиеся над баннером */
+.tile .sp{position:absolute;bottom:-6px;width:3px;height:3px;border-radius:50%;background:#7dffb4;box-shadow:0 0 6px 1px #34d27b;opacity:0;pointer-events:none;z-index:2;animation:spk 6s linear infinite}
+.tile .sp.s1{left:18%}.tile .sp.s2{left:54%;animation-duration:7.5s;animation-delay:-2.5s}.tile .sp.s3{left:82%;animation-duration:5.5s;animation-delay:-4s}
+@keyframes spk{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.9}100%{transform:translate3d(8px,-150px,0);opacity:0}}
+.tile.off *,.tile.off::before,.tile.off::after{animation-play-state:paused!important}
+/* заголовки баннеров */
+html body .hub .tile h3{background:linear-gradient(180deg,#fff 30%,#9bf5c4);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px #34d27b88)}
+/* плавное появление главной */
+.hub>*{animation:lxup .55s var(--ease) both}
+.hub>*:nth-child(2){animation-delay:.06s}.hub>*:nth-child(3){animation-delay:.12s}.hub>*:nth-child(4){animation-delay:.18s}.hub>*:nth-child(5){animation-delay:.24s}.hub>*:nth-child(6){animation-delay:.3s}
+@keyframes lxup{from{opacity:0;transform:translate3d(0,18px,0) scale(.98)}to{opacity:1;transform:none}}
+/* отклик на нажатие кнопок и карточек */
+.btn,.pbtn,.chip,.case,.task,.t-card{transition:transform .16s var(--ease),filter .2s,box-shadow .25s}
+.btn:active,.pbtn:active,.chip:active{transform:scale(.95)}
+@media (hover:hover){.btn:hover,.pbtn:hover{filter:brightness(1.1)}}
+.pbtn:not(.ghost):not(.done):not(:disabled){box-shadow:0 4px 12px #0006,0 0 14px #34d27b44}
+.nav button{transition:color .2s,background .25s}
+#nav button.on i{animation:navp .5s var(--ease)}
+@keyframes navp{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:none}}
+/* производительность */
+.mq-t,.rwheel canvas,.a-crash .rkt{will-change:transform}
+html.lowfx #smoke i{animation:none}html.lowfx .tile .sp,html.lowfx .hub .tile::after{display:none!important}html.lowfx .hub .tile::before{animation:none;opacity:.25}
+@media (prefers-reduced-motion:reduce){#smoke i,.tile .sp,.hub .tile::before,.hub .tile::after{animation:none!important}}

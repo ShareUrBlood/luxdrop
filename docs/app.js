@@ -355,6 +355,9 @@ function home(el) {
     ${T('tower', 'wide t-tw', 'TOWER')}
     <div class="row2">${T('ladder', 'sq t-ld', 'LADDER', '<span class="new">NEW</span>')}<div class="tile sq t-soon"><span>?</span><em>СКОРО</em></div></div>
   </div>`;
+  const tiles = [...el.querySelectorAll('.hub .tile:not(.t-soon)')];
+  tiles.forEach(t => t.insertAdjacentHTML('beforeend', '<i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i>'));
+  if ('IntersectionObserver' in window) { const tio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '40px' }); tiles.forEach(t => tio.observe(t)); const pc = cleanup; cleanup = () => { tio.disconnect(); pc && pc(); }; }
   const rk = $('#hrkt'), hx = $('#hx'); loadRocket();
   if (rk) {   // ракета на баннере: один rAF (позиция по кривой + кадры спрайта + множитель), только пока баннер на экране
     const box = rk.parentElement; let raf = 0, vis = true, t0 = performance.now(), lastF = -1, lastX = '';
@@ -369,7 +372,7 @@ function home(el) {
     };
     raf = requestAnimationFrame(loop);
     const io = 'IntersectionObserver' in window ? new IntersectionObserver(e => { vis = e[0].isIntersecting; }) : null; if (io) io.observe(box);
-    cleanup = () => { cancelAnimationFrame(raf); io && io.disconnect(); };
+    const pc2 = cleanup; cleanup = () => { cancelAnimationFrame(raf); io && io.disconnect(); pc2 && pc2(); };
   }
   el.querySelectorAll('.tile[data-id]').forEach((b, i) => {
     b.style.animationDelay = i * 70 + 'ms';
@@ -1871,12 +1874,7 @@ function adminBox(el) {
 }
 /* ---------- настройки: цвет приложения и вибрация ---------- */
 const THEMES = [
-  { n: 'Синий', a: '#5d90e6', b: '#3a6fd8' },
-  { n: 'Фиолетовый', a: '#a37bff', b: '#6d3fe0', t1: '#2f2652', t2: '#211a3c', bg: '#140f26', gl: '#8b5cf6' },
-  { n: 'Зелёный', a: '#3ee48f', b: '#13a85b', t1: '#1f3d33', t2: '#16291f', bg: '#0b1a14', gl: '#22c55e' },
-  { n: 'Красный', a: '#ff6b7e', b: '#d11f3f', t1: '#43262c', t2: '#2d1a1e', bg: '#1b0e11', gl: '#ef4458' },
-  { n: 'Оранжевый', a: '#ffb23f', b: '#f07a12', t1: '#423423', t2: '#2d2418', bg: '#1b140b', gl: '#f59e0b' },
-  { n: 'Розовый', a: '#ff7ac8', b: '#d6339c', t1: '#412a3a', t2: '#2c1c27', bg: '#1b0f17', gl: '#ec4899' },
+  { n: 'LuxDrop', a: '#34d27b', b: '#16a05a' },
 ];
 function applyTheme(i) {
   const r = document.documentElement, t = THEMES[i] || THEMES[0];
@@ -1919,6 +1917,9 @@ function snowApply() {
 }
 snowApply();
 /* ---------- туман ---------- */
+let SMOKE = true, LOWFX = false; try { SMOKE = localStorage.getItem('lx_smoke') !== '0'; LOWFX = localStorage.getItem('lx_low') === '1'; } catch (e) {}
+function fxApply() { const r = document.documentElement.classList; r.toggle('nosmoke', !SMOKE); r.toggle('lowfx', LOWFX); }
+fxApply();
 let FOG = false, FOGN = 50; try { FOG = localStorage.getItem('gr4_fog') === '1'; FOGN = Math.min(100, Math.max(10, Number(localStorage.getItem('gr4_fogn')) || FOGN)); } catch (e) {}
 let fogEl = null, fogRaf = 0;
 function fogApply() {
@@ -1948,17 +1949,21 @@ function fogApply() {
 fogApply();
 function openSettings() {
   const m = modal(`<div class="st"><h3>Настройки</h3>
-    <h4>Цвет приложения</h4><div class="sw-row" id="thRow">${THEMES.map((t, i) => `<button class="th${i === themeIdx ? ' on' : ''}" data-i="${i}" aria-label="${t.n}" style="background:linear-gradient(135deg,${t.a},${t.b})"></button>`).join('')}</div>
+    <div class="sw-row" id="thRow" hidden>${THEMES.map((t, i) => `<button class="th${i === themeIdx ? ' on' : ''}" data-i="${i}" aria-label="${t.n}" style="background:linear-gradient(135deg,${t.a},${t.b})"></button>`).join('')}</div>
     <div class="st-row"><span>Вибрация</span><button class="sw${VIB ? ' on' : ''}" id="vibSw" aria-label="Вибрация"><i></i></button></div>
     <div class="st-row" style="margin-top:10px"><span>Звук</span><button class="sw${SND ? ' on' : ''}" id="sndSw" aria-label="Звук"><i></i></button></div>
     <div class="st-row" style="margin-top:10px"><span>Снег</span><button class="sw${SNOW ? ' on' : ''}" id="snowSw" aria-label="Снег"><i></i></button></div>
     <h4 style="margin-top:14px">Цвет снега</h4><div class="sw-row" id="snowCol">${SNOWCOLORS.map(c => `<button class="th${c === SNOWC ? ' on' : ''}" data-c="${c}" aria-label="Цвет снега" style="background:${c}"></button>`).join('')}</div>
     <div class="st-row" style="margin-top:14px"><span>Интенсивность</span><b id="snowNv" style="font:800 12px var(--disp);opacity:.7">${SNOWN}</b></div>
     <input type="range" class="rng" id="snowN" min="10" max="160" step="2" value="${SNOWN}" aria-label="Интенсивность снега">
+    <div class="st-row" style="margin-top:18px"><span>Зелёный дым</span><button class="sw${SMOKE ? ' on' : ''}" id="smokeSw" aria-label="Зелёный дым"><i></i></button></div>
+    <div class="st-row" style="margin-top:14px"><span>Экономия эффектов</span><button class="sw${LOWFX ? ' on' : ''}" id="lowSw" aria-label="Экономия"><i></i></button></div>
     <div class="st-row" style="margin-top:18px"><span>Туман</span><button class="sw${FOG ? ' on' : ''}" id="fogSw" aria-label="Туман"><i></i></button></div>
     <div class="st-row" style="margin-top:14px"><span>Интенсивность тумана</span><b id="fogNv" style="font:800 12px var(--disp);opacity:.7">${FOGN}</b></div>
     <input type="range" class="rng" id="fogN" min="10" max="100" step="2" value="${FOGN}" aria-label="Интенсивность тумана"></div>`);
   $('#fogN', m.el).oninput = e => { FOGN = Number(e.target.value); $('#fogNv', m.el).textContent = FOGN; try { localStorage.setItem('gr4_fogn', FOGN); } catch (x) {} };
+  $('#smokeSw', m.el).onclick = e => { SMOKE = !SMOKE; try { localStorage.setItem('lx_smoke', SMOKE ? '1' : '0'); } catch (x) {} e.currentTarget.classList.toggle('on', SMOKE); fxApply(); haptic(); };
+  $('#lowSw', m.el).onclick = e => { LOWFX = !LOWFX; try { localStorage.setItem('lx_low', LOWFX ? '1' : '0'); } catch (x) {} e.currentTarget.classList.toggle('on', LOWFX); fxApply(); haptic(); };
   $('#fogSw', m.el).onclick = e => { FOG = !FOG; try { localStorage.setItem('gr4_fog', FOG ? '1' : '0'); } catch (x) {} e.currentTarget.classList.toggle('on', FOG); fogApply(); haptic(); };
   $('#snowCol', m.el).onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; SNOWC = b.dataset.c; try { localStorage.setItem('gr4_snowc', SNOWC); } catch (x) {} m.el.querySelectorAll('#snowCol .th').forEach(x => x.classList.toggle('on', x === b)); haptic(); };
   $('#snowN', m.el).oninput = e => { SNOWN = Number(e.target.value); $('#snowNv', m.el).textContent = SNOWN; try { localStorage.setItem('gr4_snown', SNOWN); } catch (x) {} if (snowFix) snowFix(); };
