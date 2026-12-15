@@ -2174,29 +2174,33 @@ const PET_ROWS = [
   { t: 'Верх', items: [
     { id: 'top_black', slot: 'top', n: 'Чёрное худи', p: 250, c: '#1b1b20', k: 'hood' },
     { id: 'top_red', slot: 'top', n: 'Красное худи', p: 400, c: '#e8485f', k: 'hood' },
+    { id: 'top_teal', slot: 'top', n: 'Бирюзовое худи', p: 480, c: '#2fd6c2', k: 'hood' },
+    { id: 'top_purple', slot: 'top', n: 'Фиолетовое худи', p: 620, c: '#9e4ecc', k: 'hood' },
     { id: 'top_gold', slot: 'top', n: 'Золотое худи', p: 900, c: '#f2c14e', k: 'hood' } ] },
   { t: 'Низ', items: [
     { id: 'bot_jeans', slot: 'bot', n: 'Синие джинсы', p: 150, c: '#3b6fd0', k: 'jeans' },
     { id: 'bot_white', slot: 'bot', n: 'Белые карго', p: 180, c: '#e9ecef', k: 'jeans' },
-    { id: 'bot_leg', slot: 'bot', n: 'Лосины', p: 220, c: '#d95fa8', k: 'legs' } ] },
+    { id: 'bot_grey', slot: 'bot', n: 'Серые трико', p: 200, c: '#b0b4ba', k: 'jeans' },
+    { id: 'bot_olive', slot: 'bot', n: 'Оливковые лосины', p: 260, c: '#96a260', k: 'legs' },
+    { id: 'bot_leg', slot: 'bot', n: 'Розовые лосины', p: 220, c: '#d95fa8', k: 'legs' } ] },
   { t: 'Обувь', items: [
     { id: 'sho_white', slot: 'sho', n: 'Белые кроссы', p: 50, c: '#e9ecef', k: 'shoe' },
+    { id: 'sho_black', slot: 'sho', n: 'Чёрные кроссы', p: 90, c: '#4c5056', k: 'shoe' },
     { id: 'sho_red', slot: 'sho', n: 'Красные кроссы', p: 120, c: '#e8485f', k: 'shoe' },
+    { id: 'sho_teal', slot: 'sho', n: 'Бирюзовые кроссы', p: 160, c: '#60dac8', k: 'shoe' },
     { id: 'sho_gold', slot: 'sho', n: 'Золотые кроссы', p: 350, c: '#f2c14e', k: 'shoe' } ] },
   { t: 'Аксессуары', items: [
-    { id: 'acc_cap', slot: 'cap', n: 'Кепка', p: 80, c: '#15191d', k: 'cap', acc: true },
-    { id: 'acc_glass', slot: 'glass', n: 'Очки', p: 60, c: '#101418', k: 'glass', acc: true },
-    { id: 'acc_chain', slot: 'chain', n: 'Золотая цепь', p: 500, c: '#f2c14e', k: 'chain', acc: true } ] },
+    { id: 'acc_cap', slot: 'cap', n: 'Чёрная кепка', p: 80, c: '#15191d', k: 'cap', acc: true },
+    { id: 'acc_cap_navy', slot: 'cap', n: 'Синяя кепка', p: 140, c: '#1f2e5c', k: 'cap', acc: true },
+    { id: 'acc_glass', slot: 'glass', n: 'Чёрные очки', p: 60, c: '#101418', k: 'glass', acc: true },
+    { id: 'acc_glass_gold', slot: 'glass', n: 'Золотые очки', p: 160, c: '#8a5a1a', k: 'glass', acc: true },
+    { id: 'acc_chain', slot: 'chain', n: 'Золотая цепь', p: 500, c: '#f2c14e', k: 'chain', acc: true },
+    { id: 'acc_chain_silver', slot: 'chain', n: 'Серебряная цепь', p: 350, c: '#c7ccd2', k: 'chain', acc: true } ] },
 ];
 const PET_ALL = PET_ROWS.flatMap(r => r.items), PET_BY = Object.fromEntries(PET_ALL.map(i => [i.id, i]));
 let PET = store.get('lx_pet', null); if (!PET || typeof PET !== 'object') PET = {}; PET.own = Array.isArray(PET.own) ? PET.own.filter(id => PET_BY[id]) : []; PET.worn = PET.worn && typeof PET.worn === 'object' ? PET.worn : {};
 Object.keys(PET.worn).forEach(s => { if (!PET_BY[PET.worn[s]] || !PET.own.includes(PET.worn[s])) delete PET.worn[s]; });
 const petSave = () => store.set('lx_pet', PET);
-const PET_SVG = {
-  cap: '<g transform="rotate(9 78 30)"><path d="M48 33Q48 9 78 9Q108 9 108 33Z" fill="#15191d" stroke="#34d27b" stroke-width="1.6"/><path d="M62 12Q78 6 94 12" stroke="#34d27b" stroke-width="1.4" fill="none" opacity=".8"/><path d="M44 33H112Q114 37 106 39H42Q36 37 44 33Z" fill="#0c0f11" stroke="#34d27b" stroke-width="1.6"/><circle cx="78" cy="9.5" r="2.2" fill="#34d27b"/></g>',
-  glass: '<g transform="rotate(15 90 72)"><rect x="58" y="62" width="25" height="17" rx="6" fill="#0b0f12" stroke="#34d27b" stroke-width="1.7"/><rect x="92" y="62" width="25" height="17" rx="6" fill="#0b0f12" stroke="#34d27b" stroke-width="1.7"/><path d="M83 69H92" stroke="#34d27b" stroke-width="1.8"/><path d="M62 66l7-1M96 66l7-1" stroke="#9bffc8" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></g>',
-  chain: '<path d="M58 99Q80 128 108 108" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 4.2"/><path d="M58 99Q80 128 108 108" fill="none" stroke="#ffe596" stroke-width="1" stroke-linecap="round" opacity=".7"/><circle cx="82" cy="123" r="5" fill="#f2c14e" stroke="#fff3b0" stroke-width="1"/><path d="M80 123h4M82 121v4" stroke="#8a5a00" stroke-width="1.2"/>',
-};
 function petIcon(i) {
   const c = i.c, ln = '#ffffff40';
   const S = {
@@ -2220,10 +2224,8 @@ function petLayer(file) {
 /* собирает питомца со всей надетой одеждой в контейнер .pet-st */
 function petDress(st) {
   st.innerHTML = '';
-  const base = petLayer('pet.webp?v=1'); st.append(base);
-  ['top', 'bot', 'sho'].forEach(s => { const id = PET.worn[s]; if (id) st.append(petLayer(`pet_${id}.webp?v=1`)); });
-  const acc = ['cap', 'glass', 'chain'].filter(s => PET.worn[s]);
-  if (acc.length) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', `0 0 ${PET_W} ${PET_H}`); sv.setAttribute('class', 'pet-acc'); sv.innerHTML = acc.map(s => PET_SVG[s]).join(''); st.append(sv); }
+  const base = petLayer('pet.webp?v=2'); st.append(base);
+  ['top', 'bot', 'sho', 'cap', 'glass', 'chain'].forEach(s => { const id = PET.worn[s]; if (id) st.append(petLayer(`pet_${id}.webp?v=2`)); });
 }
 function petInit() {
   if ($('#pet')) return;
