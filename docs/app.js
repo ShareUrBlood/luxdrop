@@ -16,6 +16,7 @@ try {
 } catch (e) {}
 
 const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const view = $('#view');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rnd = (a, b) => Math.random() * (b - a) + a;
@@ -2165,3 +2166,97 @@ document.querySelectorAll('#nav button').forEach(b => b.onclick = () => {
   const t = b.dataset.tab; go(['games', 'tour', 'tasks', 'profile', 'ref'].includes(t) ? t : 'soon');
 });
 save(); go('games'); autoIncome(); syncAccount();
+
+
+/* ================= питомец LuxFox: гардероб ================= */
+const PET_W = 160, PET_H = 214, PET_T0 = performance.now();
+const PET_ROWS = [
+  { t: 'Верх', items: [
+    { id: 'top_black', slot: 'top', n: 'Чёрное худи', p: 250, c: '#1b1b20', k: 'hood' },
+    { id: 'top_red', slot: 'top', n: 'Красное худи', p: 400, c: '#e8485f', k: 'hood' },
+    { id: 'top_gold', slot: 'top', n: 'Золотое худи', p: 900, c: '#f2c14e', k: 'hood' } ] },
+  { t: 'Низ', items: [
+    { id: 'bot_jeans', slot: 'bot', n: 'Синие джинсы', p: 150, c: '#3b6fd0', k: 'jeans' },
+    { id: 'bot_white', slot: 'bot', n: 'Белые карго', p: 180, c: '#e9ecef', k: 'jeans' },
+    { id: 'bot_leg', slot: 'bot', n: 'Лосины', p: 220, c: '#d95fa8', k: 'legs' } ] },
+  { t: 'Обувь', items: [
+    { id: 'sho_white', slot: 'sho', n: 'Белые кроссы', p: 50, c: '#e9ecef', k: 'shoe' },
+    { id: 'sho_red', slot: 'sho', n: 'Красные кроссы', p: 120, c: '#e8485f', k: 'shoe' },
+    { id: 'sho_gold', slot: 'sho', n: 'Золотые кроссы', p: 350, c: '#f2c14e', k: 'shoe' } ] },
+  { t: 'Аксессуары', items: [
+    { id: 'acc_cap', slot: 'cap', n: 'Кепка', p: 80, c: '#15191d', k: 'cap', acc: true },
+    { id: 'acc_glass', slot: 'glass', n: 'Очки', p: 60, c: '#101418', k: 'glass', acc: true },
+    { id: 'acc_chain', slot: 'chain', n: 'Золотая цепь', p: 500, c: '#f2c14e', k: 'chain', acc: true } ] },
+];
+const PET_ALL = PET_ROWS.flatMap(r => r.items), PET_BY = Object.fromEntries(PET_ALL.map(i => [i.id, i]));
+let PET = store.get('lx_pet', null); if (!PET || typeof PET !== 'object') PET = {}; PET.own = Array.isArray(PET.own) ? PET.own.filter(id => PET_BY[id]) : []; PET.worn = PET.worn && typeof PET.worn === 'object' ? PET.worn : {};
+Object.keys(PET.worn).forEach(s => { if (!PET_BY[PET.worn[s]] || !PET.own.includes(PET.worn[s])) delete PET.worn[s]; });
+const petSave = () => store.set('lx_pet', PET);
+const PET_SVG = {
+  cap: '<g transform="rotate(9 78 30)"><path d="M48 33Q48 9 78 9Q108 9 108 33Z" fill="#15191d" stroke="#34d27b" stroke-width="1.6"/><path d="M62 12Q78 6 94 12" stroke="#34d27b" stroke-width="1.4" fill="none" opacity=".8"/><path d="M44 33H112Q114 37 106 39H42Q36 37 44 33Z" fill="#0c0f11" stroke="#34d27b" stroke-width="1.6"/><circle cx="78" cy="9.5" r="2.2" fill="#34d27b"/></g>',
+  glass: '<g transform="rotate(15 90 72)"><rect x="58" y="62" width="25" height="17" rx="6" fill="#0b0f12" stroke="#34d27b" stroke-width="1.7"/><rect x="92" y="62" width="25" height="17" rx="6" fill="#0b0f12" stroke="#34d27b" stroke-width="1.7"/><path d="M83 69H92" stroke="#34d27b" stroke-width="1.8"/><path d="M62 66l7-1M96 66l7-1" stroke="#9bffc8" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></g>',
+  chain: '<path d="M58 99Q80 128 108 108" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 4.2"/><path d="M58 99Q80 128 108 108" fill="none" stroke="#ffe596" stroke-width="1" stroke-linecap="round" opacity=".7"/><circle cx="82" cy="123" r="5" fill="#f2c14e" stroke="#fff3b0" stroke-width="1"/><path d="M80 123h4M82 121v4" stroke="#8a5a00" stroke-width="1.2"/>',
+};
+function petIcon(i) {
+  const c = i.c, ln = '#ffffff40';
+  const S = {
+    hood: `<path d="M15 9L9 14L3 22L8 27L12 24V41H36V24L40 27L45 22L39 14L33 9Q24 19 15 9Z" fill="${c}" stroke="${ln}" stroke-width="1.3"/><path d="M19 12Q24 18 29 12" fill="none" stroke="#00000055" stroke-width="1.4"/><rect x="18" y="31" width="12" height="6" rx="2" fill="#00000030"/>`,
+    jeans: `<path d="M13 6H35L38 42H27L24 21L21 42H10Z" fill="${c}" stroke="${ln}" stroke-width="1.3"/><path d="M13 12H35" stroke="#00000040" stroke-width="1.2"/><rect x="14" y="26" width="6" height="7" rx="1" fill="#00000028"/>`,
+    legs: `<path d="M15 6H33L33 42H26L24 21L22 42H15Z" fill="${c}" stroke="${ln}" stroke-width="1.3"/><path d="M15 11H33" stroke="#00000040" stroke-width="1.2"/>`,
+    shoe: `<path d="M4 31Q4 27 10 26L16 19L24 25L33 28Q44 29 44 35V37H4Z" fill="${c}" stroke="${ln}" stroke-width="1.3"/><path d="M4 35H44" stroke="#00000055" stroke-width="3"/><path d="M17 22L19 26M21 24L23 28" stroke="#00000055" stroke-width="1.3"/>`,
+    cap: `<path d="M9 29Q9 11 24 11Q39 11 39 29Z" fill="#1d2329" stroke="#34d27b" stroke-width="1.5"/><path d="M5 29H44Q47 33 38 35H10Q2 33 5 29Z" fill="#0f1316" stroke="#34d27b" stroke-width="1.5"/><circle cx="24" cy="11.5" r="2" fill="#34d27b"/>`,
+    glass: `<rect x="5" y="19" width="17" height="12" rx="4.5" fill="#0b0f12" stroke="#34d27b" stroke-width="1.7"/><rect x="26" y="19" width="17" height="12" rx="4.5" fill="#0b0f12" stroke="#34d27b" stroke-width="1.7"/><path d="M22 24H26" stroke="#34d27b" stroke-width="1.8"/><path d="M8 22l5-1M29 22l5-1" stroke="#9bffc8" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>`,
+    chain: `<path d="M8 14Q24 40 40 14" fill="none" stroke="#f2c14e" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 4.2"/><circle cx="24" cy="33" r="6" fill="#f2c14e" stroke="#fff3b0" stroke-width="1.2"/><path d="M21.5 33h5M24 30.5v5" stroke="#8a5a00" stroke-width="1.4"/>`,
+  };
+  return `<svg viewBox="0 0 48 48" width="40" height="40">${S[i.k]}</svg>`;
+}
+function petLayer(file) {
+  const d = document.createElement('div'); d.className = 'pl';
+  const t = (performance.now() - PET_T0) / 1000;
+  d.style.animationDelay = `-${(t % 1).toFixed(3)}s,-${(t % 8).toFixed(3)}s`;
+  if (file) { const im = new Image(); im.onload = () => { d.style.backgroundImage = `url(${file})`; d.classList.add('ld'); }; im.src = file; }
+  return d;
+}
+/* собирает питомца со всей надетой одеждой в контейнер .pet-st */
+function petDress(st) {
+  st.innerHTML = '';
+  const base = petLayer('pet.webp?v=1'); st.append(base);
+  ['top', 'bot', 'sho'].forEach(s => { const id = PET.worn[s]; if (id) st.append(petLayer(`pet_${id}.webp?v=1`)); });
+  const acc = ['cap', 'glass', 'chain'].filter(s => PET.worn[s]);
+  if (acc.length) { const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('viewBox', `0 0 ${PET_W} ${PET_H}`); sv.setAttribute('class', 'pet-acc'); sv.innerHTML = acc.map(s => PET_SVG[s]).join(''); st.append(sv); }
+}
+function petInit() {
+  if ($('#pet')) return;
+  const b = document.createElement('button'); b.id = 'pet'; b.setAttribute('aria-label', 'Питомец');
+  b.innerHTML = '<i class="pet-aura"></i><div class="pet-st"></div><i class="pet-gr"></i><span class="pet-bub">Нарядить меня?</span>';
+  document.body.append(b); petDress($('.pet-st', b));
+  b.onclick = () => { b.classList.remove('hint'); petShop(); };
+  const bubble = () => { if (document.body.classList.contains('home') && !document.hidden) { b.classList.add('hint'); setTimeout(() => b.classList.remove('hint'), 3600); } };
+  setTimeout(bubble, 2600); setInterval(bubble, 32000);
+}
+function petShop() {
+  const row = r => `<div class="pw-row"><div class="pw-t">${r.t}</div><div class="pw-g">${r.items.map(i => `<button class="pw-it" data-id="${i.id}"><span class="pw-ic">${petIcon(i)}</span><b>${i.n}</b><em></em></button>`).join('')}</div></div>`;
+  const m = modal(`<div class="pw"><div class="pw-h"><h3>Гардероб LuxFox</h3><div class="pw-bal"><i class="rc"></i><b id="pwBal">${fmt(state.balance)}</b></div></div><div class="pw-stage"><div class="pet-st" id="pwSt"></div><i class="pet-gr"></i></div>${PET_ROWS.map(row).join('')}</div>`);
+  const st = $('#pwSt', m.el); petDress(st);
+  const paint = () => {
+    $('#pwBal', m.el).textContent = fmt(state.balance);
+    $$('.pw-it', m.el).forEach(b => {
+      const i = PET_BY[b.dataset.id], own = PET.own.includes(i.id), on = PET.worn[i.slot] === i.id;
+      b.classList.toggle('on', on); b.classList.toggle('own', own);
+      $('em', b).innerHTML = on ? 'Снять' : own ? 'Надеть' : `<i class="rc"></i>${fmt(i.p)}`;
+    });
+  };
+  const redress = () => { petDress(st); const pt = $('#pet .pet-st'); pt && petDress(pt); };
+  $$('.pw-it', m.el).forEach(b => b.onclick = () => {
+    const i = PET_BY[b.dataset.id];
+    if (!PET.own.includes(i.id)) {
+      if (state.balance < i.p) { toast('Не хватает Luxcoin'); try { sfx.lose && sfx.lose(); } catch (e) {} return; }
+      state.balance -= i.p; PET.own.push(i.id); save(); bump(); try { sfx.cash && sfx.cash(); } catch (e) {}
+      PET.worn[i.slot] = i.id; toast(`Куплено: ${i.n}`);
+    } else if (PET.worn[i.slot] === i.id) { delete PET.worn[i.slot]; try { sfx.tap(); } catch (e) {} }
+    else { PET.worn[i.slot] = i.id; try { sfx.gem && sfx.gem(); } catch (e) {} }
+    petSave(); redress(); paint(); haptic();
+  });
+  paint();
+}
+petInit();
