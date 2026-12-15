@@ -1313,7 +1313,9 @@ html.lowfx #smoke i{animation:none}html.lowfx .tile .sp,html.lowfx .hub .tile::a
 body.home #pet{display:block}
 #pet .pet-aura{position:absolute;inset:-18% -30%;background:radial-gradient(circle,#34d27b30 0,transparent 66%);pointer-events:none}
 @keyframes petfl{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-6px,0)}}
-#pet:active{transform:scale(.94)}
+#pet:active{transform:scale(.96)}
+#pet.purr .pet-st{animation:petfl 4.2s ease-in-out infinite,petpurr .5s ease-in-out}
+@keyframes petpurr{0%,100%{transform:translate3d(0,0,0) rotate(0)}20%{transform:translate3d(-2px,0,0) rotate(-3deg)}40%{transform:translate3d(2px,0,0) rotate(3deg)}60%{transform:translate3d(-1.5px,0,0) rotate(-2deg)}80%{transform:translate3d(1.5px,0,0) rotate(2deg)}}
 .pet-bub{position:absolute;right:68%;top:2px;white-space:nowrap;padding:6px 10px;border-radius:12px 12px 4px 12px;background:#07110c;border:1px solid #34d27b;color:#bff5d8;font:800 10px var(--disp);box-shadow:0 0 14px #34d27b55;opacity:0;transform:translate3d(8px,4px,0) scale(.9);transition:opacity .3s,transform .3s var(--ease);pointer-events:none}
 #pet.hint .pet-bub{opacity:1;transform:none}
 body.paused #pet,body.paused #pet .pl{animation-play-state:paused}

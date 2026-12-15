@@ -77,6 +77,18 @@ const sfx = {
   nav() { const c = audio(); if (!c) return; const t = c.currentTime; note(660, t, .06, 'triangle', .04, 880); note(990, t + .05, .08, 'sine', .03); },
   pop() { const c = audio(); if (!c) return; const t = c.currentTime; note(420, t, .09, 'sine', .05, 760); note(900, t + .06, .08, 'sine', .025); },
   tog() { const c = audio(); if (!c) return; const t = c.currentTime; note(520, t, .05, 'square', .02, 720); },
+  purr() {
+    const c = audio(); if (!c) return; const t = c.currentTime;
+    const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    const lfo = c.createOscillator(), lg = c.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(60, t); o.frequency.exponentialRampToValueAtTime(42, t + .9);
+    f.type = 'lowpass'; f.frequency.value = 260;
+    lfo.type = 'sine'; lfo.frequency.value = 27; lg.gain.value = .14;
+    lfo.connect(lg); lg.connect(g.gain);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .9);
+    o.connect(f); f.connect(g); g.connect(MASTER);
+    o.start(t); lfo.start(t); o.stop(t + .95); lfo.stop(t + .95);
+  },
   tile(id) { const c = audio(); if (!c) return; const t = c.currentTime;
     if (id === 'cases') { this.chime([659, 880]); }
     else if (id === 'crash') { this.whoosh(); note(300, t, .3, 'sawtooth', .03, 900); }
@@ -2224,17 +2236,22 @@ function petLayer(file) {
 /* собирает питомца со всей надетой одеждой в контейнер .pet-st */
 function petDress(st) {
   st.innerHTML = '';
-  const base = petLayer('pet.webp?v=2'); st.append(base);
-  ['top', 'bot', 'sho', 'cap', 'glass', 'chain'].forEach(s => { const id = PET.worn[s]; if (id) st.append(petLayer(`pet_${id}.webp?v=2`)); });
+  st.append(petLayer('pet.webp?v=2'));
 }
+const PURR_WORDS = ['Мрр~', 'Мурр~', 'Мяу~', 'Мррр~'];
 function petInit() {
   if ($('#pet')) return;
   const b = document.createElement('button'); b.id = 'pet'; b.setAttribute('aria-label', 'Питомец');
-  b.innerHTML = '<i class="pet-aura"></i><div class="pet-st"></div><i class="pet-gr"></i><span class="pet-bub">Нарядить меня?</span>';
+  b.innerHTML = '<i class="pet-aura"></i><div class="pet-st"></div><i class="pet-gr"></i><span class="pet-bub"></span>';
   document.body.append(b); petDress($('.pet-st', b));
-  b.onclick = () => { b.classList.remove('hint'); petShop(); };
-  const bubble = () => { if (document.body.classList.contains('home') && !document.hidden) { b.classList.add('hint'); setTimeout(() => b.classList.remove('hint'), 3600); } };
-  setTimeout(bubble, 2600); setInterval(bubble, 32000);
+  const bub = $('.pet-bub', b); let bt;
+  b.onclick = () => {
+    try { sfx.purr(); } catch (e) {}
+    haptic();
+    b.classList.remove('purr'); void b.offsetWidth; b.classList.add('purr');
+    bub.textContent = PURR_WORDS[Math.floor(Math.random() * PURR_WORDS.length)];
+    b.classList.add('hint'); clearTimeout(bt); bt = setTimeout(() => b.classList.remove('hint'), 1500);
+  };
 }
 function petShop() {
   const row = r => `<div class="pw-row"><div class="pw-t">${r.t}</div><div class="pw-g">${r.items.map(i => `<button class="pw-it" data-id="${i.id}"><span class="pw-ic">${petIcon(i)}</span><b>${i.n}</b><em></em></button>`).join('')}</div></div>`;
